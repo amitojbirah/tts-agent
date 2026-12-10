@@ -6,18 +6,12 @@ import json
 client = OpenAI(base_url="http://localhost:11434/v1", api_key="fake-key")
 
 
-response = client.chat.completions.create(
-    model="qwen2.5:7b",                                    
-    messages=[{"role": "user", "content": "What is the capital of France?"}],  
-)
 
-
-print(response.choices[0].message.content)
 
 
 params = StdioServerParameters(command="python", args=["mcp_server/toy-server.py"])
 
-async def main():
+async def run_agent(que:str)->str:
     async with Client(stdio_client(params)) as mcp_client:
         result = await mcp_client.list_tools()
 
@@ -39,7 +33,7 @@ async def main():
                 "If a tool returns an error, fix your arguments and call the tool again. Do not ask the user. "
                 "Only use numbers from tool results. If you don't know, say so. Never make up answers."
             )},
-            {"role": "user", "content": "How many service requests are in Ward 4?"},
+            {"role": "user", "content":que},
         ]    
 
         for round_num in range(5):  
@@ -61,20 +55,22 @@ async def main():
             messages.append(message)
 
             if not message.tool_calls:
-                print("No tool calls in the message. Ending the loop.",message.content)
-                break
+                # print("No tool calls in the message. Ending the loop.",message.content)
+                #break
+                return message.content
+            
             for call in message.tool_calls:
                 name = call.function.name
                 args = json.loads(call.function.arguments)
                 tool_result = await mcp_client.call_tool(name, args)
-                print(f"Tool result for {name}: {tool_result.content[0].text}")
+                # print(f"Tool result for {name}: {tool_result.content[0].text}")
                 messages.append({
                     "role": "tool",                
                     "tool_call_id": call.id,          
                     "content": tool_result.content[0].text,               
                 })
         else:
-            print("Stopped: hit 5 rounds without a final answer")
+            return "Stopped: hit 5 rounds without a final answer"
 
         
         # final = client.chat.completions.create(
@@ -84,5 +80,5 @@ async def main():
         # )
         # print(final.choices[0].message.content)
 
-
-asyncio.run(main())
+if __name__=="__main__":
+    print(asyncio.run(run_agent("How many service requests are in Ward 4?")))
