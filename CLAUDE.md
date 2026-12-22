@@ -25,7 +25,6 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## Overview
 Learning project: a hand-written LLM agent loop that answers questions about Windsor 311 service requests (`toy-data.csv`) by calling tools on a local MCP server, exposed over HTTP with FastAPI. The LLM is a local Ollama model (`qwen2.5:7b`) reached through the OpenAI-compatible API — no hosted LLM provider. 
 Goal: grow this into a text-to-SQL agent. Spider is the benchmark, Windsor is the demo. Next: Postgres + pgvector in Docker. Later: LangGraph, RAG, evals, React UI. Dropped on purpose: Alembic, ruff.
-
 ## Environment
 - Windows, Python 3.10 venv at `.venv` (`.venv\Scripts\python.exe`).
 - `pip install -r requirements.txt` — note `fastapi` and `openai` are imported but **not** listed in requirements.txt; install them separately.
